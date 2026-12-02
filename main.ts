@@ -571,14 +571,15 @@ function main() {
   // Per-puzzle work budgets (line solves). Small puzzles are cheap; the four
   // 60-70 puzzles get the most. The sum is sized so a local run stays well
   // inside the 60 s wall on 1 CPU; work-counting keeps it deterministic.
-  const TOTAL_WORK = Number(process.env.NONO_TOTAL_WORK ?? 700000);
+  const TOTAL_WORK = Number(process.env.NONO_TOTAL_WORK ?? 600000);
   let remaining = TOTAL_WORK;
   for (const id of ids) {
     const text = readFileSync(join(I, id, 'puzzle.txt'), 'utf8');
     const puz = parsePuzzle(text);
     const cells = puz.width * puz.height;
-    // Budget share by size, at least enough for the small ones.
-    let budget = Math.min(remaining, Math.max(20000, Math.round((cells / 4900) * 220000)));
+    // Budget share by size, capped per puzzle so the last puzzles still get
+    // a share; at least enough for the small ones.
+    let budget = Math.min(remaining, Math.max(20000, Math.min(120000, Math.round((cells / 4900) * 220000))));
     if (ids.indexOf(id) === ids.length - 1) budget = remaining;
     const { grid, solved, status, workUsed } = solvePuzzle(puz, budget);
     remaining = Math.max(0, TOTAL_WORK - work);
